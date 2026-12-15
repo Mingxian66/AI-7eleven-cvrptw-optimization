@@ -1,80 +1,32 @@
-# AI-Based 7-Eleven Retail Replenishment Vehicle Route Optimization
+# AI-7Eleven P2 | PJ-30 60-second formal experiment
 
-Master's research implementation of the **Capacitated Vehicle Routing Problem with Time Windows (CVRPTW)**. The current completed stage compares **Simulated Annealing (SA)**, **Genetic Algorithm (GA)**, and **Google OR-Tools Routing Solver** on six Solomon 100-customer instances. A semi-synthetic Petaling Jaya 7-Eleven case study is **planned, not yet completed**.
+This package contains the fixed 31-node Petaling Jaya case, directional OSRM matrices, four semi-synthetic scenarios, a cluster-first route-second baseline, and Core4 for SA-Ref, enhanced TSA-VE-AT, GA, and OR-Tools GLS. The objective remains fleet size first, distance second. Both road matrices come from the same frozen response. See evidence/PARAMETERS_AND_SOURCES.md for provenance, caveats and fuel parameters.
 
-## Current research status (24 October 2026)
+## Files
 
-- Implemented SA (relocate, exchange, intra-route 2-opt), GA, and OR-Tools solvers with a shared input model.
-- Completed 60-second experiments on **C101, C102, R101, R102, RC101, RC102**.
-- Ran **five repetitions per solver and instance: 6 × 3 × 5 = 90 runs**. SA and GA use seeds 11, 22, 33, 44, 55; OR-Tools uses a fixed search configuration repeated five times (**not five different seeds**).
-- Saved **90 route JSON files** and experiment manifests; all 90 routes passed the project's independent feasibility verifier (zero reported errors).
-- Used the **lexicographic benchmark objective: minimize number of vehicles first, then total Euclidean distance**.
-- These are heuristic/computational results, **not proofs of optimality**. Best-known solutions (BKS) are reference values, not necessarily certified optima.
+- data/pj: node table, saved OSRM response, directional distance/time matrices in two units, road snaps, and four scenario files.
+- evidence: latest handover node list, store verification workbook, source links and assumptions, coordinate audit with directed links to/from the depot, snapshot integrity checks and four live route spot checks.
+- results/core4_formal_60s_10seeds: archived 240-run Solomon result. This was not re-run.
+- results/pj_formal_60s: 60-second experiment manifest, independent optimizer and baseline route records, logs and re-audited CSV summaries.
+- scripts/analyze_pj.py: independent route re-audit, baseline comparison, paired sensitivity, and post-processed fuel and CO₂ model.
 
-## Repository contents
+## Reproduce on Windows and PyCharm
+
+Open the extracted AI-7eleven directory as the project root. Select a project virtual environment based on Python 3.14.4. The results shipped here were generated on Linux Python 3.14.4 with one affinity-pinned process per logical CPU. Use a fresh output directory for results generated on Windows. The Windows replication runs one worker. The official per-run limit stays at 60 seconds, and wall-clock timing may vary with platform and worker settings.
+
+In the PyCharm terminal, run the following from the project root.
 
 ```text
-config/                                  Algorithm configuration
-data/solomon/                            Solomon input instances (including six evaluated cases)
-data/pj/                                 Placeholder for planned case study
-docs/reports/                            Editable English Results and Discussion draft
-docs/                                    Experiment, validation and fairness notes
-src/cvrptw/solvers/                      SA, GA, OR-Tools implementations
-src/cvrptw/evaluation/                   Shared objective and independent validation
-src/cvrptw/experiments/                  Experiment runners and route verification
-src/cvrptw/io/                           Solomon parser
-tests/                                   Automated tests
-results/p2_solomon_formal_60s_verified/  C101, R101, RC101: 45 runs + routes
-results/p2_solomon_expansion_60s/        C102, R102, RC102: 45 runs + routes
-results/solomon_six_instance_analysis/   Consolidated CSV and BKS comparison charts
+python -m pip install -r requirements-pj-py314.txt
+python -m unittest discover -s tests -v
+python -m src.cvrptw.experiments.run_pj_formal --workers 1 --output-dir results/pj_formal_60s_windows
+python scripts/analyze_pj.py --results results/pj_formal_60s_windows
 ```
 
-Earlier exploratory runs, IDE configuration, caches, and local temporary files are intentionally excluded from this GitHub release.
+For a PyCharm module run configuration use module name `src.cvrptw.experiments.run_pj_formal` and put only the command-line flags in Parameters. A complete sequential run has up to 124 × 60 seconds of configured solver time, plus overhead. Run again with the same flags to resume results for an interrupted run. Large differences in solver runtime across machines should be reported separately.
 
-## Installation
+The saved scenarios can be rebuilt from the frozen road response with `python -m src.cvrptw.io.pj`. Preserve the included scenarios when verifying the published hashes or re-auditing completed results. Rebuild a copy if you need to check deterministic input generation on another machine.
 
-Use Python 3.14 (the environment used for the recorded experiments) or a compatible Python version supported by the installed dependencies:
+## Archived five-second pilot
 
-```bash
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests
-```
-
-## Re-run benchmark experiments
-
-Run from the **repository root**. Each command is approximately **45 minutes** of solver budget (45 runs × 60 seconds), plus overhead. Use separate output directories to preserve the published records.
-
-```bash
-python -m src.cvrptw.experiments.run_comparison --instances data/solomon/C101.txt data/solomon/R101.txt data/solomon/RC101.txt --seeds 11 22 33 44 55 --time-limit 60 --ortools-repeats 5 --output-dir results/reproduction_C101_R101_RC101
-
-python -m src.cvrptw.experiments.run_comparison --instances data/solomon/C102.txt data/solomon/R102.txt data/solomon/RC102.txt --seeds 11 22 33 44 55 --time-limit 60 --ortools-repeats 5 --output-dir results/reproduction_C102_R102_RC102
-```
-
-## Verify saved routes
-
-```bash
-python -m src.cvrptw.experiments.verify_saved_routes --output-dir results/p2_solomon_formal_60s_verified
-python -m src.cvrptw.experiments.verify_saved_routes --output-dir results/p2_solomon_expansion_60s
-```
-
-Both published result sets were independently re-validated by the project verifier, with **45 feasible routes and 0 errors** each. This validates implemented constraints; it does not establish optimality.
-
-## Results and interpretation
-
-See [`results/solomon_six_instance_analysis/`](results/solomon_six_instance_analysis/) for the consolidated results CSV and BKS figures, and [`docs/reports/`](docs/reports/) for the editable English report draft. Comparisons prioritize fleet size; a shorter distance with **more vehicles** is not a better lexicographic result.
-
-### Limitations
-
-- Six selected Solomon instances do not establish general superiority across the full benchmark.
-- OR-Tools Routing Solver uses heuristic search, not an exact optimality certificate.
-- OR-Tools fixed-configuration repeats should not be interpreted as varied random-seed trials.
-- Solver costs and timing may differ with hardware, dependencies and runtime conditions.
-- Petaling Jaya road-network matrices, semi-synthetic demand and the operational baseline are future work.
-
-## Data and references
-
-Solomon VRPTW benchmark data: [Solomon (1987)](https://doi.org/10.1287/opre.35.2.254). Best-known solution reference: [SINTEF VRPTW benchmark](https://www.sintef.no/projectweb/top/vrptw/100-customers/). Source datasets remain attributed to their respective authors; check redistribution conditions before public release.
-
-## Repository maintenance
-
-Do not commit passwords, API keys, private customer data, personal paths, IDE caches, or obsolete experiment runs. Keep raw published result folders unchanged; place future runs in new directories.
+See results/pj_pilot_5s/PILOT_SUMMARY.md for the three pilot scenarios, 120 original runs, and links by folder to the original inputs and outputs. The formal experimental dataset remains under results/pj_formal_60s.
