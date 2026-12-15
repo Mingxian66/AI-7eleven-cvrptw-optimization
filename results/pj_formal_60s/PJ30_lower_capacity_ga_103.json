@@ -1,0 +1,74 @@
+{
+  "scenario": "PJ30_lower_capacity",
+  "scenario_sha256": "b76de4e26e7a9ea6359dcca658bbf74acf678d2674e773169b0a7bfc72532e17",
+  "algorithm": "ga",
+  "seed": 103,
+  "seed_policy": "varied",
+  "time_limit_seconds": 60,
+  "started_utc": "2026-12-15T04:07:11.602254+00:00",
+  "feasible": true,
+  "errors": [],
+  "distance": 351.1934000000001,
+  "duration": 1894.0433333333335,
+  "vehicles": 6,
+  "routes": [
+    [
+      0,
+      3,
+      30,
+      2,
+      18,
+      29,
+      27,
+      0
+    ],
+    [
+      0,
+      16,
+      20,
+      22,
+      8,
+      11,
+      0
+    ],
+    [
+      0,
+      13,
+      24,
+      12,
+      9,
+      14,
+      0
+    ],
+    [
+      0,
+      7,
+      1,
+      4,
+      19,
+      25,
+      0
+    ],
+    [
+      0,
+      6,
+      5,
+      21,
+      23,
+      15,
+      0
+    ],
+    [
+      0,
+      10,
+      26,
+      17,
+      28,
+      0
+    ]
+  ],
+  "solver_runtime_seconds": 60.000047958000096,
+  "iterations": 3732,
+  "solver_reported_feasible": true,
+  "wall_seconds": 60.00013428500006
+}
