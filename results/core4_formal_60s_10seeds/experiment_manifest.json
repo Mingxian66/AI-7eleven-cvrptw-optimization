@@ -1,0 +1,37 @@
+{
+  "instances": {
+    "C101": "a6da75152d182d60ecd2c6f854296f5be452f92282d096adebcf5d99a7f16516",
+    "C102": "f89a0e2a760cc7448a4ca72b88e5b29b94d64b5548f3320f42a6230025ead653",
+    "R101": "3f3655182bc0fe44ce5de65fdcd2ee2f9c7fb9ed055f923635151d9d6f76d3ed",
+    "R102": "eeb23171b7e4fbfc80bf000ca770329109900fbd7273fa8b9d1f95b7dfe683c3",
+    "RC101": "ef6893ffd9746ad96de8e4da6e64e2c4ba6e08a1c7eb9457276a9f1caf01ca12",
+    "RC102": "36acd349d34a577c7fadd61f78517c2cb74bd06a490273800c288f341e5785a4"
+  },
+  "algorithms": [
+    "ortools",
+    "ga",
+    "tsa",
+    "sa"
+  ],
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "time_limit_seconds": 60.0,
+  "python": "3.14.4",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "objective": "lexicographic: vehicles then distance",
+  "ortools_seed_policy": "fixed_config: seed argument does not vary OR-Tools internal search",
+  "tsa_origin": "TSA-VE-AT (vehicle elimination and adaptive temperature; no restart)",
+  "sa_origin": "SA-Ref (not original SA)",
+  "route_json_saved": false,
+  "created_utc": "2026-11-18T02:28:27.995709+00:00"
+}
