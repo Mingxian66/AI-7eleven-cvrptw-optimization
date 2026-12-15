@@ -1,0 +1,70 @@
+{
+  "scenario": "PJ30_tighter_windows",
+  "scenario_sha256": "44fc894d6ebeab2ffb3870c2c37187810fbbc0d4c63be241d0100ba900ff84a5",
+  "algorithm": "sa",
+  "seed": 105,
+  "seed_policy": "varied",
+  "time_limit_seconds": 60,
+  "started_utc": "2026-12-15T04:12:25.543955+00:00",
+  "feasible": true,
+  "errors": [],
+  "distance": 299.14070000000004,
+  "duration": 1891.2016666666664,
+  "vehicles": 5,
+  "routes": [
+    [
+      0,
+      28,
+      7,
+      1,
+      30,
+      2,
+      3,
+      0
+    ],
+    [
+      0,
+      29,
+      14,
+      19,
+      25,
+      0
+    ],
+    [
+      0,
+      10,
+      26,
+      17,
+      21,
+      23,
+      15,
+      0
+    ],
+    [
+      0,
+      4,
+      13,
+      24,
+      12,
+      9,
+      18,
+      27,
+      0
+    ],
+    [
+      0,
+      16,
+      20,
+      22,
+      8,
+      11,
+      5,
+      6,
+      0
+    ]
+  ],
+  "solver_runtime_seconds": 43.516877914999895,
+  "iterations": 500000,
+  "solver_reported_feasible": true,
+  "wall_seconds": 43.5169296009999
+}
