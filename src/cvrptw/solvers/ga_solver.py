@@ -11,7 +11,7 @@ import time
 from copy import deepcopy
 
 from ..models import CvrptwInstance, SolverResult
-from .sa_solver import SaSolver
+from .route_search_engine import SaSolver
 
 
 class GaSolver:
