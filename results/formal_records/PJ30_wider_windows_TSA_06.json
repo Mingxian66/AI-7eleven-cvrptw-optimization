@@ -1,0 +1,91 @@
+{
+  "instance": "PJ30_wider_windows",
+  "suite": "pj",
+  "algorithm": "TSA",
+  "repeat": 6,
+  "seed": 106,
+  "seed_policy": "random",
+  "budget_seconds": 60,
+  "input_sha256": "d27c4ec3109b0d35d849dbd2fecedd7f2233923f84185af33bc97cce1f9eccd8",
+  "origin": "final_runner",
+  "runtime_seconds": 60.000075197000115,
+  "iterations": 54605,
+  "best_iteration": 46775,
+  "routes": [
+    [
+      0,
+      4,
+      7,
+      1,
+      30,
+      3,
+      28,
+      0
+    ],
+    [
+      0,
+      10,
+      26,
+      17,
+      21,
+      23,
+      15,
+      0
+    ],
+    [
+      0,
+      16,
+      9,
+      12,
+      13,
+      24,
+      14,
+      27,
+      0
+    ],
+    [
+      0,
+      6,
+      5,
+      11,
+      22,
+      8,
+      20,
+      2,
+      0
+    ],
+    [
+      0,
+      18,
+      29,
+      19,
+      25,
+      0
+    ]
+  ],
+  "operators": {
+    "two_route_block": {
+      "attempted": 42557,
+      "feasible": 23247,
+      "accepted": 2355,
+      "best": 28
+    },
+    "three_route_cycle": {
+      "attempted": 12048,
+      "feasible": 4153,
+      "accepted": 137,
+      "best": 1
+    },
+    "vehicle_elimination": {
+      "attempted": 0,
+      "feasible": 0,
+      "accepted": 0,
+      "best": 0
+    }
+  },
+  "feasible": true,
+  "errors": [],
+  "distance": 291.606,
+  "duration": 1824.2799999999997,
+  "vehicles": 5
+}

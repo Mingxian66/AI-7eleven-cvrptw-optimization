@@ -1,0 +1,19 @@
+{
+  "instance": "R102",
+  "suite": "solomon",
+  "algorithm": "GA",
+  "repeat": 2,
+  "seed": 102,
+  "seed_policy": "random",
+  "budget_seconds": 60,
+  "input_sha256": "eeb23171b7e4fbfc80bf000ca770329109900fbd7273fa8b9d1f95b7dfe683c3",
+  "origin": "verified_archive",
+  "batch": "solomon_ga_or_tools",
+  "source_record_sha256": "2c238d91a5b6948d309257bba9d20fe45a8a29c180661b92b42decb787f4cdad",
+  "feasible": true,
+  "vehicles": 18,
+  "distance": 1560.1015366372749,
+  "duration": 3371.2947116702762,
+  "runtime_seconds": 60.000560499996936,
+  "iterations": 152
+}
