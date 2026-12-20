@@ -1,0 +1,95 @@
+{
+  "instance": "PJ30_lower_capacity",
+  "suite": "pj",
+  "algorithm": "SA",
+  "repeat": 3,
+  "seed": 103,
+  "seed_policy": "random",
+  "budget_seconds": 60,
+  "input_sha256": "b76de4e26e7a9ea6359dcca658bbf74acf678d2674e773169b0a7bfc72532e17",
+  "origin": "verified_archive",
+  "batch": "sa_solomon_initial_pj",
+  "source_record_sha256": "15247e34a3bc99854c16135ad33b086c926523f10660e2ec73c584877aa86bf2",
+  "feasible": true,
+  "vehicles": 6,
+  "distance": 357.86140000000006,
+  "duration": 2025.3516666666667,
+  "runtime_seconds": 21.901565807999987,
+  "iterations": 200000,
+  "routes": [
+    [
+      0,
+      22,
+      20,
+      16,
+      9,
+      12,
+      14,
+      27,
+      0
+    ],
+    [
+      0,
+      7,
+      8,
+      1,
+      30,
+      3,
+      0
+    ],
+    [
+      0,
+      6,
+      5,
+      11,
+      15,
+      0
+    ],
+    [
+      0,
+      13,
+      24,
+      2,
+      18,
+      29,
+      0
+    ],
+    [
+      0,
+      28,
+      4,
+      19,
+      25,
+      0
+    ],
+    [
+      0,
+      10,
+      26,
+      17,
+      21,
+      23,
+      0
+    ]
+  ],
+  "best_iteration": 3054,
+  "stop_condition": "iteration_limit",
+  "started_utc": "2026-12-20T04:20:31.560888+00:00",
+  "operators": {
+    "relocate": {
+      "used": 66501,
+      "accepted": 225,
+      "improved": 18
+    },
+    "exchange": {
+      "used": 66749,
+      "accepted": 220,
+      "improved": 11
+    },
+    "two_opt": {
+      "used": 66750,
+      "accepted": 209,
+      "improved": 8
+    }
+  }
+}

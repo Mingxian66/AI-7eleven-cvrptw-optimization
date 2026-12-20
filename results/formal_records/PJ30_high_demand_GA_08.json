@@ -1,0 +1,76 @@
+{
+  "instance": "PJ30_high_demand",
+  "suite": "pj",
+  "algorithm": "GA",
+  "repeat": 8,
+  "seed": 108,
+  "seed_policy": "random",
+  "budget_seconds": 60,
+  "input_sha256": "8ba6ded43c65e23acd89c0f66e14c3d4dc9afdb820806ed89cfa185f5c38446d",
+  "origin": "verified_archive",
+  "batch": "initial_pj_ga_or_tools",
+  "source_record_sha256": "f2891b592547e06cf7e5eac75e31cb2133d38429b45e9aa9b770108e553c0586",
+  "feasible": true,
+  "vehicles": 6,
+  "distance": 346.0457,
+  "duration": 2027.9733333333334,
+  "runtime_seconds": 60.000056278999864,
+  "iterations": 3750,
+  "routes": [
+    [
+      0,
+      16,
+      20,
+      22,
+      8,
+      30,
+      3,
+      0
+    ],
+    [
+      0,
+      13,
+      24,
+      12,
+      9,
+      14,
+      0
+    ],
+    [
+      0,
+      28,
+      2,
+      18,
+      29,
+      27,
+      0
+    ],
+    [
+      0,
+      6,
+      26,
+      5,
+      11,
+      0
+    ],
+    [
+      0,
+      7,
+      1,
+      4,
+      19,
+      25,
+      0
+    ],
+    [
+      0,
+      10,
+      17,
+      21,
+      23,
+      15,
+      0
+    ]
+  ],
+  "started_utc": "2026-12-15T04:04:34.360491+00:00"
+}

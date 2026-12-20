@@ -1,0 +1,96 @@
+{
+  "instance": "PJ30_lower_capacity",
+  "suite": "pj",
+  "algorithm": "TSA",
+  "repeat": 4,
+  "seed": 104,
+  "seed_policy": "random",
+  "budget_seconds": 60,
+  "input_sha256": "b76de4e26e7a9ea6359dcca658bbf74acf678d2674e773169b0a7bfc72532e17",
+  "origin": "verified_archive",
+  "batch": "tsa_initial_pj",
+  "source_record_sha256": "de39c52ebd1c48a5f741d3194d578371e65c37609a2a08eb40188438341ac382",
+  "feasible": true,
+  "vehicles": 6,
+  "distance": 345.0051000000001,
+  "duration": 2095.1366666666668,
+  "runtime_seconds": 60.00047557899984,
+  "iterations": 332910,
+  "routes": [
+    [
+      0,
+      28,
+      1,
+      30,
+      2,
+      18,
+      27,
+      0
+    ],
+    [
+      0,
+      29,
+      14,
+      19,
+      25,
+      0
+    ],
+    [
+      0,
+      10,
+      6,
+      5,
+      11,
+      0
+    ],
+    [
+      0,
+      16,
+      20,
+      22,
+      8,
+      7,
+      3,
+      0
+    ],
+    [
+      0,
+      4,
+      13,
+      12,
+      9,
+      24,
+      0
+    ],
+    [
+      0,
+      26,
+      17,
+      21,
+      23,
+      15,
+      0
+    ]
+  ],
+  "best_iteration": 142210,
+  "operators": {
+    "two_route_block": {
+      "attempted": 259910,
+      "feasible": 109333,
+      "accepted": 13646,
+      "best": 29
+    },
+    "three_route_cycle": {
+      "attempted": 73000,
+      "feasible": 14417,
+      "accepted": 782,
+      "best": 1
+    },
+    "vehicle_elimination": {
+      "attempted": 0,
+      "feasible": 0,
+      "accepted": 0,
+      "best": 0
+    }
+  }
+}
