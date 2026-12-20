@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PJ-30 route viewer</title>
+<style>
+:root{color-scheme:light;--bg:#edf2f5;--ink:#122d3b;--muted:#496272;--line:#d5e0e6;--accent:#066456;--panel:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1460px;margin:auto;padding:clamp(14px,3vw,38px)}
+h1,h2,p{margin:0}h1{font-size:clamp(1.65rem,4vw,2.4rem);line-height:1.1;letter-spacing:-.035em}
+h2{font-size:1rem}.meta{color:var(--muted);margin-top:6px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}
+.controls>span{font-weight:650;margin-right:4px}
+button{font:inherit;font-weight:650;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer}
+button:hover{background:#f3f7fa}button:focus-visible{outline:2px solid #066456;outline-offset:2px}
+button[aria-pressed="true"]{background:#066456;color:#fff;border-color:#066456}
+.stats{margin:14px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats>div{padding:10px 13px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.stats dt{font-size:.84rem;color:var(--muted);font-weight:550}.stats dd{margin:2px 0 0;font-size:clamp(1.05rem,3vw,1.55rem);font-weight:730;font-variant-numeric:tabular-nums}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px;align-items:start}
+.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.map-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;flex-wrap:wrap}
+.actions{display:flex;gap:5px;flex-wrap:wrap}.actions button{padding:4px 8px;font-size:.84rem}
+.stage{height:clamp(390px,60vh,630px);position:relative;border-block:1px solid var(--line);background:#f8fbfc}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas.dragging{cursor:grabbing}
+#tooltip{position:absolute;pointer-events:none;background:#142e3e;color:#fff;padding:6px 9px;border-radius:7px;max-width:min(245px,85%);font-size:.8rem;box-shadow:0 3px 12px #15334330}
+.caption{padding:10px 12px;color:var(--muted);font-size:.83rem}
+.side{padding:12px}.side-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.side-head button{font-size:.83rem;padding:5px 8px}
+#vehicles{display:grid;gap:5px;margin:10px 0;max-height:305px;overflow:auto;padding:2px}
+.vehicle{display:flex;align-items:center;gap:8px;text-align:left;width:100%;font-size:.85rem;padding:6px 8px}
+.vehicle .distance{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{border:1px solid #10293826;border-radius:50%;width:10px;height:10px;flex:0 0 10px}
+#route-description{color:var(--muted);font-size:.84rem}#stops{padding:0;margin:8px 0 0;list-style:none;max-height:270px;overflow:auto}
+#stops button{width:100%;display:grid;grid-template-columns:1.45em minmax(0,1fr) auto;align-items:baseline;gap:7px;text-align:left;font-size:.82rem;padding:5px 6px;border:0}
+#stops time{font-variant-numeric:tabular-nums;color:var(--muted)}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.stage{height:clamp(350px,54vh,530px)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Petaling Jaya routes</h1>
+  <p id="scenario" class="meta"></p>
+</header>
+<div class="controls" id="methods" role="group" aria-label="Routing method"><span>Method</span></div>
+<dl class="stats" aria-live="polite">
+  <div><dt>Vehicles</dt><dd id="vehicle-count"></dd></div>
+  <div><dt>Total road distance</dt><dd id="road-distance"></dd></div>
+  <div><dt>Distance saved vs. baseline</dt><dd id="distance-saved"></dd></div>
+</dl>
+<div class="layout">
+  <section class="card" aria-labelledby="map-heading">
+    <div class="map-tools">
+      <h2 id="map-heading">Stop sequence</h2>
+      <div class="actions">
+        <button id="fit-routes" type="button">Fit route view</button>
+        <button id="fit-stores" type="button">Zoom to stores</button>
+        <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+        <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="map" role="img" aria-label="North-up coordinate view of depot and selected routes"></canvas>
+      <div id="tooltip" role="tooltip" hidden></div>
+    </div>
+    <p class="caption">D marks the depot. Straight lines connect stops in visit order. Distances use the directed road matrix. Drag to pan or use the wheel and buttons to zoom.</p>
+  </section>
+  <aside class="card side" aria-labelledby="vehicles-heading">
+    <div class="side-head"><h2 id="vehicles-heading">Vehicle routes</h2><button id="all" type="button">All vehicles</button></div>
+    <div id="vehicles"></div>
+    <p id="route-description" aria-live="polite"></p>
+    <ol id="stops"></ol>
+  </aside>
+</div>
+<noscript>Enable JavaScript to compare routes and inspect stops.</noscript>
+</main>
+<script type="application/json" id="route-data">{"scenario": "Higher demand", "nodes": [{"name": "7-Eleven omega", "lat": 3.077438, "lon": 101.468491}, {"name": "Sea Park Maybank PJ (24 hrs)", "lat": 3.109414, "lon": 101.6222342}, {"name": "Kelana Jaya PJ 4 (24 hrs)", "lat": 3.1005297, "lon": 101.6053481}, {"name": "SS3 PJ (24 hrs)", "lat": 3.096146, "lon": 101.6110812}, {"name": "Tmn Bukit Emas,PJ", "lat": 3.113249, "lon": 101.6050142}, {"name": "Jln Gasing PJ 42 (24hrs)", "lat": 3.107639, "lon": 101.653188}, {"name": "PJ State (24 hrs)", "lat": 3.098286, "lon": 101.6451892}, {"name": "SS2 PJ (24 hrs)", "lat": 3.1198705, "lon": 101.6220174}, {"name": "Sec 14 Mosque KL (24 hrs)", "lat": 3.109829, "lon": 101.6357182}, {"name": "Damansara Perdana SEL 423", "lat": 3.166497, "lon": 101.6069242}, {"name": "P.J Old Town (24 hrs)", "lat": 3.08584, "lon": 101.6462932}, {"name": "Sect. 11 PJ", "lat": 3.110849, "lon": 101.6488362}, {"name": "Pelangi Damansara SEL 550 (24 hrs)", "lat": 3.154019, "lon": 101.6029192}, {"name": "Dataran Sunway PJU 5/3 SEL 1044", "lat": 3.1520343, "lon": 101.5954748}, {"name": "Pusat Dagangan NZX PJ 1076 (24 hrs)", "lat": 3.114532, "lon": 101.5905842}, {"name": "Sunway PJS7 Sel", "lat": 3.07379, "lon": 101.6149061}, {"name": "Damansara Uptown", "lat": 3.133684, "lon": 101.6213112}, {"name": "Petaling Utama PJ (24 hrs)", "lat": 3.080662, "lon": 101.6494022}, {"name": "SS6 Kelana Jaya PJ 1161 (24hrs)", "lat": 3.105793, "lon": 101.5999982}, {"name": "Dataran Ara Dsara PJ 1171", "lat": 3.119674, "lon": 101.579723}, {"name": "Phileo Damansara PJ 1274", "lat": 3.126991, "lon": 101.6437002}, {"name": "Sri Manja PJS3 PJ 1313", "lat": 3.0744982, "lon": 101.6459677}, {"name": "Jaya One 2 PJ (24 hrs)", "lat": 3.117325, "lon": 101.6358382}, {"name": "PJCC PJ 1538 (24 hrs)", "lat": 3.078799, "lon": 101.6265799}, {"name": "The Core Kota Damansara SEL 1633 (24 hrs)", "lat": 3.157804, "lon": 101.5700652}, {"name": "Oasis Dsara PJ 1679 (24 hrs)", "lat": 3.113548, "lon": 101.576765}, {"name": "Petaling Garden PJ SEL 2070 (24 hrs)", "lat": 3.0859337, "lon": 101.6585834}, {"name": "Pacific Place PJ SEL 2190 (24hrs)", "lat": 3.1110196, "lon": 101.5871287}, {"name": "Icon City PJ (24 hrs)", "lat": 3.0880224, "lon": 101.614008}, {"name": "Caltex SS 4D, PJ (24 hrs)", "lat": 3.109936, "lon": 101.5964772}, {"name": "TAMAN PARAMOUNT SEL 2627 (24 hrs)", "lat": 3.1073186, "lon": 101.6239691}], "methods": [{"name": "Cluster-first", "distance": 635.2218, "routes": [{"vehicle": 1, "color": "#087981", "distance": 57.9227, "stops": [{"node": 6, "order": 1, "time": "11:00"}, {"node": 5, "order": 2, "time": "11:16"}, {"node": 11, "order": 3, "time": "11:32"}, {"node": 8, "order": 4, "time": "11:52"}, {"node": 0, "order": 5, "time": "12:27"}]}, {"vehicle": 2, "color": "#ae394d", "distance": 65.425, "stops": [{"node": 10, "order": 1, "time": "07:00"}, {"node": 26, "order": 2, "time": "09:00"}, {"node": 17, "order": 3, "time": "09:19"}, {"node": 22, "order": 4, "time": "09:45"}, {"node": 0, "order": 5, "time": "10:26"}]}, {"vehicle": 3, "color": "#5945a0", "distance": 52.3699, "stops": [{"node": 4, "order": 1, "time": "07:00"}, {"node": 7, "order": 2, "time": "07:21"}, {"node": 1, "order": 3, "time": "07:34"}, {"node": 30, "order": 4, "time": "11:00"}, {"node": 0, "order": 5, "time": "11:37"}]}, {"vehicle": 4, "color": "#8f650d", "distance": 58.156, "stops": [{"node": 9, "order": 1, "time": "11:00"}, {"node": 0, "order": 2, "time": "11:40"}]}, {"vehicle": 5, "color": "#1868af", "distance": 58.8096, "stops": [{"node": 24, "order": 1, "time": "11:00"}, {"node": 12, "order": 2, "time": "11:20"}, {"node": 0, "order": 3, "time": "12:02"}]}, {"vehicle": 6, "color": "#46772e", "distance": 54.3073, "stops": [{"node": 13, "order": 1, "time": "07:00"}, {"node": 0, "order": 2, "time": "07:38"}]}, {"vehicle": 7, "color": "#994677", "distance": 57.1284, "stops": [{"node": 16, "order": 1, "time": "07:00"}, {"node": 20, "order": 2, "time": "09:00"}, {"node": 0, "order": 3, "time": "09:39"}]}, {"vehicle": 8, "color": "#55483e", "distance": 52.2095, "stops": [{"node": 15, "order": 1, "time": "11:00"}, {"node": 23, "order": 2, "time": "11:18"}, {"node": 21, "order": 3, "time": "11:31"}, {"node": 0, "order": 4, "time": "12:07"}]}, {"vehicle": 9, "color": "#d45722", "distance": 45.0248, "stops": [{"node": 27, "order": 1, "time": "11:00"}, {"node": 14, "order": 2, "time": "11:13"}, {"node": 0, "order": 3, "time": "11:50"}]}, {"vehicle": 10, "color": "#495b91", "distance": 45.5451, "stops": [{"node": 19, "order": 1, "time": "07:00"}, {"node": 25, "order": 2, "time": "07:16"}, {"node": 0, "order": 3, "time": "07:52"}]}, {"vehicle": 11, "color": "#2d8074", "distance": 46.9703, "stops": [{"node": 3, "order": 1, "time": "11:00"}, {"node": 2, "order": 2, "time": "11:13"}, {"node": 18, "order": 3, "time": "11:31"}, {"node": 29, "order": 4, "time": "11:46"}, {"node": 0, "order": 5, "time": "12:17"}]}, {"vehicle": 12, "color": "#70543c", "distance": 41.3532, "stops": [{"node": 28, "order": 1, "time": "07:00"}, {"node": 0, "order": 2, "time": "07:37"}]}]}, {"name": "SA", "distance": 355.5101, "routes": [{"vehicle": 1, "color": "#087981", "distance": 54.8902, "stops": [{"node": 10, "order": 1, "time": "07:00"}, {"node": 17, "order": 2, "time": "09:00"}, {"node": 21, "order": 3, "time": "11:00"}, {"node": 23, "order": 4, "time": "11:15"}, {"node": 15, "order": 5, "time": "11:28"}, {"node": 0, "order": 6, "time": "12:04"}]}, {"vehicle": 2, "color": "#ae394d", "distance": 56.8005, "stops": [{"node": 6, "order": 1, "time": "11:00"}, {"node": 26, "order": 2, "time": "11:17"}, {"node": 5, "order": 3, "time": "11:38"}, {"node": 11, "order": 4, "time": "11:54"}, {"node": 0, "order": 5, "time": "12:35"}]}, {"vehicle": 3, "color": "#5945a0", "distance": 53.760200000000005, "stops": [{"node": 7, "order": 1, "time": "07:00"}, {"node": 22, "order": 2, "time": "07:14"}, {"node": 8, "order": 3, "time": "09:00"}, {"node": 30, "order": 4, "time": "11:00"}, {"node": 3, "order": 5, "time": "11:16"}, {"node": 0, "order": 6, "time": "11:49"}]}, {"vehicle": 4, "color": "#8f650d", "distance": 68.9402, "stops": [{"node": 24, "order": 1, "time": "11:00"}, {"node": 12, "order": 2, "time": "11:20"}, {"node": 9, "order": 3, "time": "11:39"}, {"node": 20, "order": 4, "time": "12:00"}, {"node": 0, "order": 5, "time": "12:39"}]}, {"vehicle": 5, "color": "#1868af", "distance": 64.9249, "stops": [{"node": 28, "order": 1, "time": "07:00"}, {"node": 1, "order": 2, "time": "07:23"}, {"node": 16, "order": 3, "time": "07:47"}, {"node": 13, "order": 4, "time": "08:06"}, {"node": 25, "order": 5, "time": "08:28"}, {"node": 0, "order": 6, "time": "09:04"}]}, {"vehicle": 6, "color": "#46772e", "distance": 56.1941, "stops": [{"node": 19, "order": 1, "time": "07:00"}, {"node": 14, "order": 2, "time": "09:00"}, {"node": 4, "order": 3, "time": "09:20"}, {"node": 2, "order": 4, "time": "09:41"}, {"node": 18, "order": 5, "time": "11:00"}, {"node": 29, "order": 6, "time": "11:14"}, {"node": 27, "order": 7, "time": "11:26"}, {"node": 0, "order": 8, "time": "11:55"}]}]}, {"name": "TSA", "distance": 345.7695, "routes": [{"vehicle": 1, "color": "#087981", "distance": 61.6848, "stops": [{"node": 16, "order": 1, "time": "07:00"}, {"node": 20, "order": 2, "time": "09:00"}, {"node": 22, "order": 3, "time": "09:17"}, {"node": 8, "order": 4, "time": "09:33"}, {"node": 1, "order": 5, "time": "09:45"}, {"node": 30, "order": 6, "time": "11:00"}, {"node": 0, "order": 7, "time": "11:37"}]}, {"vehicle": 2, "color": "#ae394d", "distance": 47.3538, "stops": [{"node": 3, "order": 1, "time": "11:00"}, {"node": 2, "order": 2, "time": "11:13"}, {"node": 18, "order": 3, "time": "11:31"}, {"node": 29, "order": 4, "time": "11:46"}, {"node": 27, "order": 5, "time": "11:58"}, {"node": 0, "order": 6, "time": "12:27"}]}, {"vehicle": 3, "color": "#5945a0", "distance": 54.8902, "stops": [{"node": 10, "order": 1, "time": "07:00"}, {"node": 17, "order": 2, "time": "09:00"}, {"node": 21, "order": 3, "time": "11:00"}, {"node": 23, "order": 4, "time": "11:15"}, {"node": 15, "order": 5, "time": "11:28"}, {"node": 0, "order": 6, "time": "12:04"}]}, {"vehicle": 4, "color": "#8f650d", "distance": 56.8005, "stops": [{"node": 6, "order": 1, "time": "11:00"}, {"node": 26, "order": 2, "time": "11:17"}, {"node": 5, "order": 3, "time": "11:38"}, {"node": 11, "order": 4, "time": "11:54"}, {"node": 0, "order": 5, "time": "12:35"}]}, {"vehicle": 5, "color": "#1868af", "distance": 55.9568, "stops": [{"node": 25, "order": 1, "time": "07:00"}, {"node": 14, "order": 2, "time": "09:00"}, {"node": 4, "order": 3, "time": "09:20"}, {"node": 7, "order": 4, "time": "09:41"}, {"node": 28, "order": 5, "time": "09:58"}, {"node": 0, "order": 6, "time": "10:35"}]}, {"vehicle": 6, "color": "#46772e", "distance": 69.0834, "stops": [{"node": 19, "order": 1, "time": "07:00"}, {"node": 13, "order": 2, "time": "07:22"}, {"node": 12, "order": 3, "time": "11:00"}, {"node": 9, "order": 4, "time": "11:19"}, {"node": 24, "order": 5, "time": "11:40"}, {"node": 0, "order": 6, "time": "12:21"}]}]}, {"name": "GA", "distance": 346.0457, "routes": [{"vehicle": 1, "color": "#087981", "distance": 60.1031, "stops": [{"node": 16, "order": 1, "time": "07:00"}, {"node": 20, "order": 2, "time": "09:00"}, {"node": 22, "order": 3, "time": "09:17"}, {"node": 8, "order": 4, "time": "09:33"}, {"node": 30, "order": 5, "time": "11:00"}, {"node": 3, "order": 6, "time": "11:16"}, {"node": 0, "order": 7, "time": "11:49"}]}, {"vehicle": 2, "color": "#ae394d", "distance": 67.8029, "stops": [{"node": 13, "order": 1, "time": "07:00"}, {"node": 24, "order": 2, "time": "11:00"}, {"node": 12, "order": 3, "time": "11:20"}, {"node": 9, "order": 4, "time": "11:39"}, {"node": 14, "order": 5, "time": "12:02"}, {"node": 0, "order": 6, "time": "12:39"}]}, {"vehicle": 3, "color": "#5945a0", "distance": 49.2693, "stops": [{"node": 28, "order": 1, "time": "07:00"}, {"node": 2, "order": 2, "time": "09:00"}, {"node": 18, "order": 3, "time": "11:00"}, {"node": 29, "order": 4, "time": "11:14"}, {"node": 27, "order": 5, "time": "11:26"}, {"node": 0, "order": 6, "time": "11:55"}]}, {"vehicle": 4, "color": "#8f650d", "distance": 56.8005, "stops": [{"node": 6, "order": 1, "time": "11:00"}, {"node": 26, "order": 2, "time": "11:17"}, {"node": 5, "order": 3, "time": "11:38"}, {"node": 11, "order": 4, "time": "11:54"}, {"node": 0, "order": 5, "time": "12:35"}]}, {"vehicle": 5, "color": "#1868af", "distance": 57.179700000000004, "stops": [{"node": 7, "order": 1, "time": "07:00"}, {"node": 1, "order": 2, "time": "07:13"}, {"node": 4, "order": 3, "time": "07:32"}, {"node": 19, "order": 4, "time": "07:54"}, {"node": 25, "order": 5, "time": "08:10"}, {"node": 0, "order": 6, "time": "08:46"}]}, {"vehicle": 6, "color": "#46772e", "distance": 54.8902, "stops": [{"node": 10, "order": 1, "time": "07:00"}, {"node": 17, "order": 2, "time": "09:00"}, {"node": 21, "order": 3, "time": "11:00"}, {"node": 23, "order": 4, "time": "11:15"}, {"node": 15, "order": 5, "time": "11:28"}, {"node": 0, "order": 6, "time": "12:04"}]}]}, {"name": "OR-Tools", "distance": 347.97520000000003, "routes": [{"vehicle": 1, "color": "#087981", "distance": 56.8005, "stops": [{"node": 6, "order": 1, "time": "11:00"}, {"node": 26, "order": 2, "time": "11:17"}, {"node": 5, "order": 3, "time": "11:38"}, {"node": 11, "order": 4, "time": "11:54"}, {"node": 0, "order": 5, "time": "12:35"}]}, {"vehicle": 2, "color": "#ae394d", "distance": 54.8902, "stops": [{"node": 10, "order": 1, "time": "07:00"}, {"node": 17, "order": 2, "time": "09:00"}, {"node": 21, "order": 3, "time": "11:00"}, {"node": 23, "order": 4, "time": "11:15"}, {"node": 15, "order": 5, "time": "11:28"}, {"node": 0, "order": 6, "time": "12:04"}]}, {"vehicle": 3, "color": "#5945a0", "distance": 55.908500000000004, "stops": [{"node": 7, "order": 1, "time": "07:00"}, {"node": 4, "order": 2, "time": "07:15"}, {"node": 19, "order": 3, "time": "07:37"}, {"node": 25, "order": 4, "time": "07:53"}, {"node": 0, "order": 5, "time": "08:29"}]}, {"vehicle": 4, "color": "#8f650d", "distance": 51.905300000000004, "stops": [{"node": 3, "order": 1, "time": "11:00"}, {"node": 30, "order": 2, "time": "11:16"}, {"node": 2, "order": 3, "time": "11:31"}, {"node": 18, "order": 4, "time": "11:50"}, {"node": 29, "order": 5, "time": "12:04"}, {"node": 27, "order": 6, "time": "12:16"}, {"node": 0, "order": 7, "time": "12:45"}]}, {"vehicle": 5, "color": "#1868af", "distance": 67.8682, "stops": [{"node": 13, "order": 1, "time": "07:00"}, {"node": 12, "order": 2, "time": "11:00"}, {"node": 9, "order": 3, "time": "11:19"}, {"node": 24, "order": 4, "time": "11:40"}, {"node": 14, "order": 5, "time": "12:04"}, {"node": 0, "order": 6, "time": "12:41"}]}, {"vehicle": 6, "color": "#46772e", "distance": 60.6025, "stops": [{"node": 16, "order": 1, "time": "07:00"}, {"node": 20, "order": 2, "time": "09:00"}, {"node": 22, "order": 3, "time": "09:17"}, {"node": 8, "order": 4, "time": "09:33"}, {"node": 1, "order": 5, "time": "09:45"}, {"node": 28, "order": 6, "time": "10:05"}, {"node": 0, "order": 7, "time": "10:42"}]}]}]}</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("route-data").textContent);
+const byId = id => document.getElementById(id);
+const canvas = byId("map"), stage = byId("stage"), tooltip = byId("tooltip");
+const ctx = canvas.getContext("2d");
+const depot = data.nodes[0];
+const lonScale = 111.32 * Math.cos(depot.lat * Math.PI / 180);
+const points = data.nodes.map(node => ({
+  x: (node.lon - depot.lon) * lonScale, y: (depot.lat - node.lat) * 110.57,
+}));
+const formatKm = km => km.toFixed(2) + " km";
+let active = data.methods.find(method => method.name === "TSA") || data.methods[0];
+let vehicle = null, selectedNode = null, drag = null;
+let view = {x: 0, y: 0, scale: 1}, dimensions = {w: 1, h: 1};
+const visibleRoutes = () => vehicle === null ? active.routes : active.routes.filter(route => route.vehicle === vehicle);
+const plotted = point => ({x: point.x * view.scale + view.x, y: point.y * view.scale + view.y});
+const routeNodes = routes => [...new Set([0, ...routes.flatMap(route => route.stops.map(stop => stop.node))])];
+const methodButtons = new Map();
+
+function button(text, onClick) {
+  const element = document.createElement("button");
+  element.type = "button";
+  element.textContent = text;
+  element.addEventListener("click", onClick);
+  return element;
+}
+function clearTooltip() {
+  tooltip.hidden = true;
+}
+function fit(indices) {
+  const selected = indices.map(index => points[index]);
+  const xs = selected.map(p => p.x), ys = selected.map(p => p.y);
+  const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
+  const padding = Math.min(70, dimensions.w/3, dimensions.h/3);
+  view.scale = Math.min((dimensions.w-padding)/Math.max(1,right-left), (dimensions.h-padding)/Math.max(1,bottom-top));
+  view.x = dimensions.w/2 - (left+right)/2*view.scale;
+  view.y = dimensions.h/2 - (top+bottom)/2*view.scale;
+  clearTooltip();
+  draw();
+}
+function zoom(factor, x = dimensions.w/2, y = dimensions.h/2) {
+  const newScale = Math.max(8, Math.min(2500, view.scale*factor));
+  const ratio = newScale / view.scale;
+  view.x = x - (x-view.x)*ratio;
+  view.y = y - (y-view.y)*ratio;
+  view.scale = newScale;
+  clearTooltip();
+  draw();
+}
+function circle(x, y, radius, fill, edge) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, 2 * Math.PI);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (edge) {
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+}
+function path(route) {
+  ctx.beginPath();
+  const start = plotted(points[0]);
+  ctx.moveTo(start.x,start.y);
+  for (const stop of route.stops) {
+    const point = plotted(points[stop.node]);
+    ctx.lineTo(point.x,point.y);
+  }
+}
+function draw() {
+  const {w,h} = dimensions;
+  ctx.clearRect(0,0,w,h);
+  const grid = [0.05,0.1,0.25,0.5,1,2,5,10,20].find(km => km*view.scale >= 57) || 20;
+  const step = grid*view.scale;
+  ctx.strokeStyle = "#dce8ed";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for(let x=((view.x%step)+step)%step;x<w;x+=step){ctx.moveTo(x,0);ctx.lineTo(x,h);}
+  for(let y=((view.y%step)+step)%step;y<h;y+=step){ctx.moveTo(0,y);ctx.lineTo(w,y);}
+  ctx.stroke();
+  if (vehicle!==null) {
+    for(const p of points.slice(1)){const q=plotted(p);circle(q.x,q.y,2.6,"#aebdc6");}
+  }
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  for (const route of visibleRoutes()) {
+    path(route);
+    ctx.strokeStyle="#f8fbfc";
+    ctx.lineWidth=5.5;
+    ctx.stroke();
+    ctx.strokeStyle=route.color;
+    ctx.lineWidth=vehicle===null?2.6:3.3;
+    ctx.stroke();
+    for (const stop of route.stops) {
+      if (stop.node===0) continue;
+      const p=plotted(points[stop.node]);
+      if (stop.node===selectedNode) circle(p.x,p.y,9,"#fff","#102f42");
+      circle(p.x,p.y,vehicle===null?4.2:5.2,route.color,"#fff");
+      if (vehicle!==null) {
+        ctx.font="bold 11px system-ui";
+        ctx.lineWidth=3;
+        ctx.strokeStyle="#fff";
+        ctx.strokeText(stop.order,p.x+8,p.y-7);
+        ctx.fillStyle="#162f40";
+        ctx.fillText(stop.order,p.x+8,p.y-7);
+      }
+    }
+  }
+  const d=plotted(points[0]);
+  circle(d.x,d.y,10,"#132f40","#fff");
+  ctx.fillStyle="#fff";
+  ctx.font="bold 11px system-ui";
+  ctx.fillText("D",d.x-4,d.y+4);
+  ctx.fillStyle="#f8fbfc";
+  ctx.fillRect(10,h-38,step+18,29);
+  ctx.fillStyle="#304d5d";
+  ctx.font="11px system-ui";
+  ctx.fillText(grid+" km",18,h-22);
+  ctx.strokeStyle="#304d5d";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(18,h-16);ctx.lineTo(18+step,h-16);ctx.stroke();
+  ctx.font="bold 12px system-ui";
+  ctx.fillText("N ↑",w-35,22);
+}
+function renderSidebar(methodChanged) {
+  if (methodChanged) {
+    for (const [name, choice] of methodButtons) choice.setAttribute("aria-pressed",name===active.name);
+    byId("vehicle-count").textContent=active.routes.length;
+    byId("road-distance").textContent=formatKm(active.distance);
+    const baseline=data.methods[0].distance;
+    byId("distance-saved").textContent=active.name===data.methods[0].name
+      ? "—" : ((baseline-active.distance)/baseline*100).toFixed(2)+"%";
+  }
+  byId("all").setAttribute("aria-pressed",vehicle===null);
+  const selection = active.routes.find(route => route.vehicle===vehicle);
+  byId("vehicles").replaceChildren(...active.routes.map(route => {
+    const b=button("",()=>selectVehicle(route.vehicle, true));
+    b.className="vehicle";
+    b.setAttribute("aria-pressed",route.vehicle===vehicle);
+    const dot=document.createElement("span");
+    dot.className="dot";dot.style.background=route.color;
+    const label=document.createElement("span");label.textContent="Vehicle "+route.vehicle;
+    const km=document.createElement("span");km.className="distance";km.textContent=formatKm(route.distance);
+    b.append(dot,label,km);return b;
+  }));
+  byId("route-description").textContent=selection
+    ? "Vehicle "+vehicle+" · "+(selection.stops.length-1)+" stores · planned service start"
+    : "Select a vehicle to inspect its stop order.";
+  byId("stops").replaceChildren(...(selection?.stops || []).filter(stop => stop.node!==0).map(stop => {
+    const li=document.createElement("li");
+    const b=button("",()=>{
+      selectedNode=stop.node; clearTooltip();
+      const point=plotted(points[stop.node]);
+      if (point.x<30 || point.y<30 || point.x>dimensions.w-30 || point.y>dimensions.h-30) {
+        view.x+=dimensions.w/2-point.x;
+        view.y+=dimensions.h/2-point.y;
+      }
+      draw();
+    });
+    const order=document.createElement("span");order.textContent=stop.order;
+    const name=document.createElement("span");name.textContent=data.nodes[stop.node].name;
+    const time=document.createElement("time");time.textContent=stop.time;
+    b.append(order,name,time);li.append(b);return li;
+  }));
+}
+function selectVehicle(id, focus) {
+  vehicle=id;
+  selectedNode=null;
+  renderSidebar(false);
+  fit(routeNodes(visibleRoutes()));
+  if (focus) byId("vehicles").querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+}
+for (const method of data.methods) {
+  const choice=button(method.name,()=>{
+    active=method;vehicle=null;selectedNode=null;
+    renderSidebar(true);
+    fit(routeNodes(visibleRoutes()));
+  });
+  methodButtons.set(method.name,choice);
+  byId("methods").append(choice);
+}
+byId("scenario").textContent="PJ-30 · "+data.scenario+" · "+(data.nodes.length-1)+" stores and one depot";
+document.title="PJ-30 · "+data.scenario+" routes";
+byId("all").onclick=()=>selectVehicle(null,false);
+byId("fit-routes").onclick=()=>fit(routeNodes(visibleRoutes()));
+byId("fit-stores").onclick=()=>fit(routeNodes(visibleRoutes()).filter(index=>index!==0));
+byId("zoom-in").onclick=()=>zoom(1.35);
+byId("zoom-out").onclick=()=>zoom(1/1.35);
+canvas.addEventListener("wheel",event=>{
+  event.preventDefault();
+  zoom(Math.exp(-event.deltaY*0.0015),event.offsetX,event.offsetY);
+},{passive:false});
+canvas.addEventListener("pointerdown",event=>{
+  if(event.button!==0)return;
+  drag={x:event.clientX,y:event.clientY};
+  canvas.setPointerCapture(event.pointerId);
+  canvas.classList.add("dragging");
+  clearTooltip();
+});
+canvas.addEventListener("pointermove",event=>{
+  if(drag) {
+    view.x+=event.clientX-drag.x;view.y+=event.clientY-drag.y;
+    drag={x:event.clientX,y:event.clientY};draw();return;
+  }
+  const options=[{node:0,label:depot.name+" · Depot"}];
+  for(const route of visibleRoutes())for(const stop of route.stops){
+    if(stop.node!==0)options.push({node:stop.node,
+      label:data.nodes[stop.node].name+" · Vehicle "+route.vehicle+" · Stop "+stop.order+" · "+stop.time});
+  }
+  let nearest=null, threshold=11;
+  for(const option of options){
+    const p=plotted(points[option.node]);
+    const dist=Math.hypot(p.x-event.offsetX,p.y-event.offsetY);
+    if(dist<threshold){nearest=option;threshold=dist;}
+  }
+  tooltip.hidden=nearest===null;
+  if(nearest){
+    tooltip.textContent=nearest.label;
+    tooltip.style.left=Math.max(4,Math.min(event.offsetX+12,dimensions.w-tooltip.offsetWidth-5))+"px";
+    tooltip.style.top=Math.max(4,event.offsetY-tooltip.offsetHeight-8)+"px";
+  }
+});
+function stopDrag(){drag=null;canvas.classList.remove("dragging");}
+canvas.addEventListener("pointerup",stopDrag);
+canvas.addEventListener("lostpointercapture",stopDrag);
+canvas.addEventListener("pointerleave",clearTooltip);
+new ResizeObserver(()=>{
+  const ratio=window.devicePixelRatio||1;
+  dimensions={w:stage.clientWidth,h:stage.clientHeight};
+  if(!dimensions.w||!dimensions.h)return;
+  canvas.width=Math.round(dimensions.w*ratio);canvas.height=Math.round(dimensions.h*ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  fit(routeNodes(visibleRoutes()));
+}).observe(stage);
+renderSidebar(true);
+</script>
+</body>
+</html>
