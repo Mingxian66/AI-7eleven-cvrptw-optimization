@@ -1,0 +1,59 @@
+{
+  "selection": "supplement",
+  "budget_seconds": 60,
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "cases": {
+    "C101": "a6da75152d182d60ecd2c6f854296f5be452f92282d096adebcf5d99a7f16516",
+    "C102": "f89a0e2a760cc7448a4ca72b88e5b29b94d64b5548f3320f42a6230025ead653",
+    "R101": "3f3655182bc0fe44ce5de65fdcd2ee2f9c7fb9ed055f923635151d9d6f76d3ed",
+    "R102": "eeb23171b7e4fbfc80bf000ca770329109900fbd7273fa8b9d1f95b7dfe683c3",
+    "RC101": "ef6893ffd9746ad96de8e4da6e64e2c4ba6e08a1c7eb9457276a9f1caf01ca12",
+    "RC102": "36acd349d34a577c7fadd61f78517c2cb74bd06a490273800c288f341e5785a4",
+    "PJ30_wider_windows": "d27c4ec3109b0d35d849dbd2fecedd7f2233923f84185af33bc97cce1f9eccd8"
+  },
+  "python": "3.14.4",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "ortools": "9.15.6755",
+  "workers": 9,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "sources": {
+    "scripts/run_experiments.py": "536f08bffaf9c157821efb1532acc1ad26dc69628335df076f461bea3e0a8fe8",
+    "src/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/cvrptw/__init__.py": "cb7a1a006fe95173a09eeb059dccb2fb8f863564f9e2fa106d4051f17403899c",
+    "src/cvrptw/evaluation/__init__.py": "15289acf6c55130fff97e6200fba54d6e3d4e9020654f1a6543606ee9fa1fef9",
+    "src/cvrptw/evaluation/common_objective.py": "002c5cdeb79d5be0ea0181538640963abb8d9580827db427af0477d59e179614",
+    "src/cvrptw/evaluation/independent_validator.py": "e9605d2dd624162149b4a02ccb726f123fb2e0fdd7bbb2bf944f3b41afe0ffbf",
+    "src/cvrptw/evaluation/metrics.py": "7d2b49d89568792c53f7031be8d0ddd05fe2d5192e0504e0885a221de7d4574e",
+    "src/cvrptw/io/__init__.py": "3173218926338119fa588f3c17412f56dca78ab57ec6fca8a84610e7d4b5a625",
+    "src/cvrptw/io/pj.py": "d369174bc482db9b37995a8201c4474baf3091ad224889608edf2a57bbbd9981",
+    "src/cvrptw/io/solomon.py": "f685962f0820d3279b9103f8664443c143544c3d5364f566d9c18086d96a3c4f",
+    "src/cvrptw/models.py": "c0be4bd5fde5227fb7c9c706fbc59008b226a45fc6499ab2fac75e8e8f46458f",
+    "src/cvrptw/solvers/__init__.py": "7fec4e352ece0cbcff0c25133706449c2e22bb44be47c929dabe5ae23023e4a5",
+    "src/cvrptw/solvers/ga_solver.py": "22c216059ce5996421f7a4e0faacd891c34965b10fb90ecdc34f8495d9b9668a",
+    "src/cvrptw/solvers/ortools_solver.py": "f0167fd07a112259d4f0e49ee7f6d169c0ad2e315db503d6c21f0d59c102105e",
+    "src/cvrptw/solvers/route_search_engine.py": "032de53f18442d9d4f197c86222f1b89c5e4cfce3b2c1eac8e3f260eadaf5b14",
+    "src/cvrptw/solvers/tsa_solver.py": "b4ea6a2a172feecf49754a02641aaeae8aadcd57b4e2891b1ab6c959c4dd8bd7"
+  },
+  "created_utc": "2026-12-20T08:03:09.989689+00:00"
+}

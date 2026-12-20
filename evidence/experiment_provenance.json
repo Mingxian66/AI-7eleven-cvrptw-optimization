@@ -1,0 +1,57 @@
+{
+  "upstream_archive_sha256": "90ce721584c3d0a36531095f661831dc291397a2badaae4df6f6964f32c2aa07",
+  "archived_cohorts": {
+    "solomon_ga_or_tools": {
+      "python": "3.14.4",
+      "platform": "Windows-10-10.0.19045-SP0",
+      "manifest_sha256": "06a089305428d061d5076d3a1961fe8809d3943f8f322ee0c902d48260f89f17"
+    },
+    "sa_solomon_initial_pj": {
+      "python": "3.14.4",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "worker_count": 9,
+      "manifest_sha256": "428537d3e74ff049e47be87a094cc4bfeffe0a0a86b10efddb2535b2cbc37925"
+    },
+    "tsa_initial_pj": {
+      "python": "3.14.4",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "workers": 9,
+      "manifest_sha256": "f479318e1f06e2a64edd6898bfefae842a412b93dcf2f14ca90763faf858e073"
+    },
+    "initial_pj_ga_or_tools": {
+      "python": "3.14.4",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "ortools_version": "9.15.6755",
+      "worker_count": 9,
+      "manifest_sha256": "829d1ad5efe5bd085637807e8f90014c03763fdbd3346657d7cf334b0508ec56"
+    },
+    "initial_pj_ortools_repeats": {
+      "python": "3.14.4",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "ortools": "9.15.6755",
+      "workers": 6,
+      "manifest_sha256": "eecd97354757d8a8a661ae0e985ea39b5ab44b2dcfdc068e99e925bf13111958"
+    },
+    "wider_pj_ga_or_tools": {
+      "python": "3.14.4",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "ortools": "9.15.6755",
+      "workers": 9,
+      "manifest_sha256": "f67d4bf37e83c60a8a15d634de54ea1a7b399f3d98172f4a6d6fc0996bee1da7"
+    }
+  },
+  "archived_record_counts": {
+    "Solomon GA and OR-Tools": 120,
+    "SA 6 Solomon and 4 PJ": 100,
+    "TSA 4 PJ": 40,
+    "GA 4 PJ": 40,
+    "OR-Tools 4 PJ": 4,
+    "OR-Tools fixed-configuration supplemental repeats": 12,
+    "Wider windows GA and OR-Tools": 13
+  },
+  "notes": [
+    "Solomon GA and OR-Tools use historically validated CSV rows without archived routes.",
+    "All other archived records include original routes.",
+    "Seed labels on fixed-configuration OR-Tools invocations are bookkeeping. The configuration did not use them as independent random seeds."
+  ]
+}

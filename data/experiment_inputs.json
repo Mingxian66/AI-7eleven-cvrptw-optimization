@@ -1,0 +1,68 @@
+{
+  "C101": {
+    "path": "data/solomon/C101.txt",
+    "sha256": "a6da75152d182d60ecd2c6f854296f5be452f92282d096adebcf5d99a7f16516",
+    "suite": "solomon",
+    "ortools_repeats": 10
+  },
+  "C102": {
+    "path": "data/solomon/C102.txt",
+    "sha256": "f89a0e2a760cc7448a4ca72b88e5b29b94d64b5548f3320f42a6230025ead653",
+    "suite": "solomon",
+    "ortools_repeats": 10
+  },
+  "R101": {
+    "path": "data/solomon/R101.txt",
+    "sha256": "3f3655182bc0fe44ce5de65fdcd2ee2f9c7fb9ed055f923635151d9d6f76d3ed",
+    "suite": "solomon",
+    "ortools_repeats": 10
+  },
+  "R102": {
+    "path": "data/solomon/R102.txt",
+    "sha256": "eeb23171b7e4fbfc80bf000ca770329109900fbd7273fa8b9d1f95b7dfe683c3",
+    "suite": "solomon",
+    "ortools_repeats": 10
+  },
+  "RC101": {
+    "path": "data/solomon/RC101.txt",
+    "sha256": "ef6893ffd9746ad96de8e4da6e64e2c4ba6e08a1c7eb9457276a9f1caf01ca12",
+    "suite": "solomon",
+    "ortools_repeats": 10
+  },
+  "RC102": {
+    "path": "data/solomon/RC102.txt",
+    "sha256": "36acd349d34a577c7fadd61f78517c2cb74bd06a490273800c288f341e5785a4",
+    "suite": "solomon",
+    "ortools_repeats": 10
+  },
+  "PJ30_base": {
+    "path": "data/pj/PJ30_base.json",
+    "sha256": "e1de9e022602680ca52b0dea265b72cad563417000f3d5d8c2da1bd7dadcd0c6",
+    "suite": "pj",
+    "ortools_repeats": 1
+  },
+  "PJ30_high_demand": {
+    "path": "data/pj/PJ30_high_demand.json",
+    "sha256": "8ba6ded43c65e23acd89c0f66e14c3d4dc9afdb820806ed89cfa185f5c38446d",
+    "suite": "pj",
+    "ortools_repeats": 1
+  },
+  "PJ30_lower_capacity": {
+    "path": "data/pj/PJ30_lower_capacity.json",
+    "sha256": "b76de4e26e7a9ea6359dcca658bbf74acf678d2674e773169b0a7bfc72532e17",
+    "suite": "pj",
+    "ortools_repeats": 1
+  },
+  "PJ30_tighter_windows": {
+    "path": "data/pj/PJ30_tighter_windows.json",
+    "sha256": "44fc894d6ebeab2ffb3870c2c37187810fbbc0d4c63be241d0100ba900ff84a5",
+    "suite": "pj",
+    "ortools_repeats": 1
+  },
+  "PJ30_wider_windows": {
+    "path": "data/pj/supplement/PJ30_wider_windows.json",
+    "sha256": "d27c4ec3109b0d35d849dbd2fecedd7f2233923f84185af33bc97cce1f9eccd8",
+    "suite": "pj",
+    "ortools_repeats": 3
+  }
+}
